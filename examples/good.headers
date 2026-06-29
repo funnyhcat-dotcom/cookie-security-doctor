@@ -1,0 +1,3 @@
+HTTP/2 200
+set-cookie: __Host-session=abc123; Secure; HttpOnly; SameSite=Lax; Path=/
+set-cookie: csrf_token=def456; Secure; HttpOnly; SameSite=Strict; Path=/

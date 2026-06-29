@@ -1,0 +1,4 @@
+HTTP/2 200
+set-cookie: session=abc; SameSite=None; Domain=.example.com; Path=app; Max-Age=99999999
+set-cookie: __Host-token=secret; HttpOnly; SameSite=Weird; Path=/admin; Domain=example.com
+set-cookie: prefs=dark

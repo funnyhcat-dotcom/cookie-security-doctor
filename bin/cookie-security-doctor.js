@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+import { auditCookies, formatReport, readText } from '../src/index.js';
+function help(){return `cookie-security-doctor\n\nAudit Set-Cookie headers for Secure, HttpOnly, SameSite, prefixes, expiry, domain, and third-party cookie issues.\n\nUsage:\n  cookie-security-doctor <headers-file|-> [options]\n\nOptions:\n  --profile <basic|session|strict> Audit profile (default: basic)\n  --format <text|json|markdown>    Output format (default: text)\n  --fail-on-error                  Exit non-zero when errors are found\n  --fail-on-warning                Exit non-zero when any issue is found\n  -h, --help                       Show help\n\nExamples:\n  curl -I https://example.com | cookie-security-doctor - --profile strict\n  cookie-security-doctor headers.txt --format markdown\n`;}
+const args=process.argv.slice(2); if(args.includes('-h')||args.includes('--help')||!args.length){process.stdout.write(help());process.exit(0)}
+let file=null, profile='basic', format='text', failError=false, failWarning=false;
+for(let i=0;i<args.length;i++){const a=args[i]; if(a==='--profile')profile=args[++i]||profile; else if(a==='--format')format=args[++i]||format; else if(a==='--fail-on-error')failError=true; else if(a==='--fail-on-warning')failWarning=true; else if(!a.startsWith('-')&&!file)file=a; else {console.error(`Unknown option: ${a}`);process.exit(2)}}
+if(!['basic','session','strict'].includes(profile)){console.error('Invalid --profile');process.exit(2)}
+if(!['text','json','markdown'].includes(format)){console.error('Invalid --format');process.exit(2)}
+try{const report=auditCookies(readText(file),{profile}); process.stdout.write(formatReport(report,format)); if((failError&&report.summary.errors)||(failWarning&&report.summary.issues))process.exit(1)}catch(e){console.error(`cookie-security-doctor: ${e.message}`);process.exit(1)}
